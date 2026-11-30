@@ -66,20 +66,27 @@ public class ParticleSystem {
     }
 
 
-    public void update(
-            float deltaTime,
-            List<CelestialBody> bodies) {
+    public void update(float deltaTime,
+                       List<CelestialBody> bodies) {
 
         for (Particle particle : particles) {
 
             GravityEngine.applyGravity(
-                    particle,
-                    bodies,
-                    deltaTime
+                    particle, bodies, deltaTime
             );
 
             particle.update(deltaTime);
         }
+
+        particles.removeIf(
+                particle -> AbsorptionEngine.isAbsorbed(
+                        particle, bodies
+                )
+        );
+    }
+
+    public void clear() {
+        particles.clear();
     }
 
 }

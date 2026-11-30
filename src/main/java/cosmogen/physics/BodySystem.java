@@ -1,4 +1,3 @@
-
 package cosmogen.physics;
 
 import org.joml.Vector3f;
@@ -16,6 +15,7 @@ public class BodySystem {
     private boolean incomingStarLaunched = false;
 
     public BodySystem() {
+
         createSingleStarSystem();
     }
 
@@ -39,20 +39,16 @@ public class BodySystem {
 
     public void launchIncomingStar() {
 
-        if (incomingStarLaunched) {
-            return;
-        }
+        if (incomingStarLaunched) return;
 
-        CelestialBody incomingStar = new CelestialBody(
+        bodies.add(new CelestialBody(
                 BodyType.STAR,
-                new Vector3f(-100, 0, 15),
-                new Vector3f(2.0f, 0, 0),
+                new Vector3f(-100, 0, 0),
+                new Vector3f(6, 0, 0),
                 new Vector3f(1.0f, 0.5f, 0.15f),
                 600.0f,
                 7.0f
-        );
-
-        bodies.add(incomingStar);
+        ));
 
         incomingStarLaunched = true;
 
@@ -97,27 +93,31 @@ public class BodySystem {
     public void update(float deltaTime) {
 
         GravityEngine.updateBodies(
-                bodies,
-                deltaTime
+                bodies, deltaTime
         );
+
+        CollisionEngine.resolveCollisions(bodies);
     }
 
     public List<CelestialBody> getBodies() {
+
         return bodies;
     }
 
     public void addBody(CelestialBody body) {
+
         bodies.add(body);
     }
 
     public void removeBody(CelestialBody body) {
+
         bodies.remove(body);
     }
 
     public void clear() {
+
         bodies.clear();
+
         incomingStarLaunched = false;
     }
 }
-
-

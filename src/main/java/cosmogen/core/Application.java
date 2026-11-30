@@ -1,22 +1,20 @@
-
 package cosmogen.core;
 
 import cosmogen.graphics.*;
 import cosmogen.input.InputManager;
-
 import cosmogen.physics.BodySystem;
+import cosmogen.physics.ParticleSystem;
+import cosmogen.physics.SimulationClock;
+
 import org.lwjgl.Version;
 import org.lwjgl.glfw.Callbacks;
 import org.lwjgl.glfw.GLFWErrorCallback;
 import org.lwjgl.opengl.GL;
-import static org.lwjgl.opengl.GL30.*;
 
+import static org.lwjgl.opengl.GL30.*;
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL11.*;
 import static org.lwjgl.system.MemoryUtil.NULL;
-import cosmogen.physics.ParticleSystem;
-import cosmogen.graphics.ParticleRenderer;
-import cosmogen.physics.BodySystem;
 
 public class Application {
 
@@ -24,6 +22,7 @@ public class Application {
     private int width;
     private int height;
     private long windowHandle;
+
     private ParticleSystem particleSystem;
     private ParticleRenderer particleRenderer;
     private BodySystem bodySystem;
@@ -36,15 +35,24 @@ public class Application {
     private ScreenRenderer screenRenderer;
     private BloomRenderer bloomRenderer;
 
+    private SimulationClock simulationClock;
+
+    private boolean spaceWasPressed = false;
+
     public Application(String title, int width, int height) {
+
         this.title = title;
         this.width = width;
         this.height = height;
     }
 
     public void run() {
+
         System.out.println("Starting " + title);
-        System.out.println("LWJGL Version: " + Version.getVersion());
+
+        System.out.println(
+                "LWJGL Version: " + Version.getVersion()
+        );
 
         init();
 
@@ -114,7 +122,8 @@ public class Application {
                 "OpenGL Version: " + glGetString(GL_VERSION)
         );
 
-        // 3D rendering configuration
+        // Rendering configuration
+
         glEnable(GL_DEPTH_TEST);
         glDepthFunc(GL_LESS);
 
@@ -123,21 +132,35 @@ public class Application {
         glFrontFace(GL_CCW);
 
         // Camera and input
+
         camera = new Camera(width, height);
-        inputManager = new InputManager(windowHandle, camera);
+
+        inputManager = new InputManager(
+                windowHandle, camera
+        );
+
+        // Physics systems
+
         bodySystem = new BodySystem();
 
-        // Main 3D renderer
-        starRenderer = new StarRenderer();
         particleSystem = new ParticleSystem();
+
+        simulationClock = new SimulationClock();
+
+        // Renderers
+
+        starRenderer = new StarRenderer();
+
         particleRenderer = new ParticleRenderer(20000);
 
-        // HDR and bloom renderers
         hdrFramebuffer = new HDRFramebuffer(width, height);
+
         screenRenderer = new ScreenRenderer();
+
         bloomRenderer = new BloomRenderer(width, height);
 
-        // Handle framebuffer resizing
+        // Framebuffer resizing
+
         glfwSetFramebufferSizeCallback(
                 windowHandle,
                 (window, newWidth, newHeight) -> {
@@ -149,37 +172,28 @@ public class Application {
                         return;
                     }
 
-                    glViewport(
-                            0,
-                            0,
-                            newWidth,
-                            newHeight
-                    );
+                    glViewport(0, 0, newWidth, newHeight);
 
                     if (camera != null) {
                         camera.updateProjection(
-                                newWidth,
-                                newHeight
+                                newWidth, newHeight
                         );
                     }
 
                     if (hdrFramebuffer != null) {
                         hdrFramebuffer.resize(
-                                newWidth,
-                                newHeight
+                                newWidth, newHeight
                         );
                     }
 
                     if (bloomRenderer != null) {
                         bloomRenderer.resize(
-                                newWidth,
-                                newHeight
+                                newWidth, newHeight
                         );
                     }
                 }
         );
     }
-
 
     private void loop() {
 
@@ -187,18 +201,26 @@ public class Application {
 
         while (!glfwWindowShouldClose(windowHandle)) {
 
-            // Calculate delta time
+            // Calculate frame delta time
+
             double currentTime = glfwGetTime();
 
-            float deltaTime = (float) (currentTime - lastTime);
+            float deltaTime =
+                    (float) (currentTime - lastTime);
 
             lastTime = currentTime;
 
             deltaTime = Math.min(deltaTime, 0.05f);
 
             // Handle input
+
             glfwPollEvents();
+
             inputManager.update();
+
+            handleSimulationControls();
+
+            // Launch incoming star
 
             if (glfwGetKey(windowHandle, GLFW_KEY_F)
                     == GLFW_PRESS) {
@@ -207,30 +229,53 @@ public class Application {
             }
 
             if (width <= 0 || height <= 0) {
+
                 glfwWaitEvents();
+
+                lastTime = glfwGetTime();
+
                 continue;
             }
 
-            // Update physics
+            // Fixed timestep physics
 
-            particleSystem.update(
-                    deltaTime,
-                    bodySystem.getBodies()
-            );
+            simulationClock.update(deltaTime);
 
-            bodySystem.update(deltaTime);
+            while (simulationClock.hasNextStep()) {
+
+                float dt =
+                        simulationClock.getFixedTimestep();
+
+                particleSystem.update(
+                        dt,
+                        bodySystem.getBodies()
+                );
+
+                bodySystem.update(dt);
+
+                simulationClock.consumeStep();
+            }
 
             // Render HDR scene
+
             hdrFramebuffer.bind();
 
             glEnable(GL_DEPTH_TEST);
             glEnable(GL_CULL_FACE);
 
-            glClearColor(0.005f, 0.005f, 0.015f, 1.0f);
+            glClearColor(
+                    0.005f, 0.005f, 0.015f, 1.0f
+            );
 
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            glClear(
+                    GL_COLOR_BUFFER_BIT |
+                            GL_DEPTH_BUFFER_BIT
+            );
 
-            starRenderer.render(camera, bodySystem.getBodies());
+            starRenderer.render(
+                    camera,
+                    bodySystem.getBodies()
+            );
 
             particleRenderer.render(
                     camera,
@@ -240,18 +285,23 @@ public class Application {
             hdrFramebuffer.unbind();
 
             // Calculate bloom
+
             int bloomTexture = bloomRenderer.render(
                     hdrFramebuffer.getColorTexture()
             );
 
-            // Render final image
+            // Final rendering pass
+
             glBindFramebuffer(GL_FRAMEBUFFER, 0);
 
             glViewport(0, 0, width, height);
 
             glDisable(GL_BLEND);
 
-            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+            glClear(
+                    GL_COLOR_BUFFER_BIT |
+                            GL_DEPTH_BUFFER_BIT
+            );
 
             screenRenderer.render(
                     hdrFramebuffer.getColorTexture(),
@@ -262,6 +312,52 @@ public class Application {
         }
     }
 
+    private void handleSimulationControls() {
+
+        if (glfwGetKey(windowHandle, GLFW_KEY_1)
+                == GLFW_PRESS) {
+
+            simulationClock.setTimeScale(1.0f);
+        }
+
+        if (glfwGetKey(windowHandle, GLFW_KEY_2)
+                == GLFW_PRESS) {
+
+            simulationClock.setTimeScale(5.0f);
+        }
+
+        if (glfwGetKey(windowHandle, GLFW_KEY_3)
+                == GLFW_PRESS) {
+
+            simulationClock.setTimeScale(10.0f);
+        }
+
+        if (glfwGetKey(windowHandle, GLFW_KEY_4)
+                == GLFW_PRESS) {
+
+            simulationClock.setTimeScale(50.0f);
+        }
+
+        boolean spacePressed =
+                glfwGetKey(windowHandle, GLFW_KEY_SPACE)
+                        == GLFW_PRESS;
+
+        if (spacePressed && !spaceWasPressed) {
+
+            simulationClock.togglePause();
+        }
+
+        spaceWasPressed = spacePressed;
+
+        glfwSetWindowTitle(
+                windowHandle,
+                "COSMOGEN | Speed: "
+                        + simulationClock.getTimeScale()
+                        + "x"
+                        + (simulationClock.isPaused()
+                        ? " | PAUSED" : "")
+        );
+    }
 
     private void cleanup() {
 
@@ -281,10 +377,14 @@ public class Application {
             starRenderer.cleanup();
         }
 
-        particleRenderer.cleanup();
+        if (particleRenderer != null) {
+            particleRenderer.cleanup();
+        }
 
         if (windowHandle != NULL) {
+
             Callbacks.glfwFreeCallbacks(windowHandle);
+
             glfwDestroyWindow(windowHandle);
         }
 
