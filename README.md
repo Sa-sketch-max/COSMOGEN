@@ -1,4 +1,10 @@
 
+
+
+
+
+
+
 <div align="center">
 
 # C O S M O G E N
@@ -49,7 +55,7 @@ Every orbit, interaction and collision emerges from mathematical calculations ra
 
 <!-- REPLACE YOUR_VIDEO_URL WITH YOUR ACTUAL DEMONSTRATION VIDEO LINK -->
 
-[![Watch COSMOGEN in action](assets/demo-thumbnail.png)](YOUR_VIDEO_URL)
+[![Watch COSMOGEN in action](assets/demo-thumbnail.png)](https://github.com/user-attachments/assets/dabd32de-15aa-47fd-a184-1dda4712eeaf)
 
 *Click the image above to watch the full simulation demonstration.*
 
