@@ -65,12 +65,12 @@ Every orbit, interaction and collision emerges from mathematical calculations ra
 
 | Stable orbital system | Incoming stellar encounter |
 | :---: | :---: |
-| ![Stable system](assets/orbital-system.png) | ![Stellar encounter](assets/stellar-encounter.png) |
+| ![Stable system](https://github.com/user-attachments/assets/093bb04c-e1c1-42a5-8656-d769ec14b7be) | ![Stellar encounter](https://github.com/user-attachments/assets/cf6fff0b-6288-49f6-bd12-7ebd36250311) |
 | Thousands of particles orbit a central star. | A massive incoming star disrupts the gravitational equilibrium. |
 
 | Gravitational disruption | Stellar merger |
 | :---: | :---: |
-| ![Gravitational disruption](assets/disruption.png) | ![Stellar merger](assets/stellar-merger.png) |
+| ![Gravitational disruption](https://github.com/user-attachments/assets/16d48a66-e026-4236-9f39-9f8d3e15d1c9) | ![Stellar merger](https://github.com/user-attachments/assets/5c3c6648-9b6d-4d85-b1f3-905d3fadf5b8) |
 | Orbital structures deform under competing gravitational forces. | Colliding celestial bodies combine into a single massive object. |
 
 ---
@@ -127,8 +127,7 @@ Every orbit, interaction and collision emerges from mathematical calculations ra
 
 ### The Birth of an Orbital System
 
-![Orbital system](<img width="1156" height="590" alt="Screenshot 2026-12-02 031158" src="https://github.com/user-attachments/assets/093bb04c-e1c1-42a5-8656-d769ec14b7be" />
-)
+![Orbital system](https://github.com/user-attachments/assets/093bb04c-e1c1-42a5-8656-d769ec14b7be)
 
 A central stellar body surrounded by thousands of gravitationally influenced particles.
 
@@ -140,15 +139,13 @@ A massive incoming star introduces a new gravitational influence into an establi
 
 ### The Emergence of Chaos
 
-![Chaos](<img width="1572" height="907" alt="Screenshot 2026-12-02 031320" src="https://github.com/user-attachments/assets/16d48a66-e026-4236-9f39-9f8d3e15d1c9" />
-)
+![Chaos](https://github.com/user-attachments/assets/16d48a66-e026-4236-9f39-9f8d3e15d1c9)
 
 Competing gravitational forces perturb previously stable orbital trajectories, causing matter to scatter, accelerate and redistribute.
 
 ### When Stars Collide
 
-![Collision](<img width="1123" height="691" alt="Screenshot 2026-12-02 031450" src="https://github.com/user-attachments/assets/5c3c6648-9b6d-4d85-b1f3-905d3fadf5b8" />
-)
+![Collision](https://github.com/user-attachments/assets/5c3c6648-9b6d-4d85-b1f3-905d3fadf5b8)
 
 Celestial bodies merge through calculated physical interactions, conserving total mass and linear momentum in the simplified model.
 
