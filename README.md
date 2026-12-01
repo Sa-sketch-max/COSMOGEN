@@ -134,7 +134,7 @@ A central stellar body surrounded by thousands of gravitationally influenced par
 
 ### A Visitor from Deep Space
 
-![Incoming star](<img width="1445" height="787" alt="Screenshot 2026-12-02 031253" src="https://github.com/user-attachments/assets/cf6fff0b-6288-49f6-bd12-7ebd36250311" />)
+![Incoming star](https://github.com/user-attachments/assets/cf6fff0b-6288-49f6-bd12-7ebd36250311)
 
 A massive incoming star introduces a new gravitational influence into an established system.
 
